@@ -1,21 +1,10 @@
-Top fish restaurants in Paris emphasize fresh seafood, often from Brittany or Normandy, with many earning high ratings for oysters, shellfish platters, and simply prepared fish like sea bass or sole.[1][2][9]
+Top fish restaurants in Paris include Clamato, Le Seafood, and Seulement Sea, praised for fresh seafood platters, oysters, and seasonal fish dishes.[1][17][4]
 
 ## Highly Rated Spots
-These establishments consistently appear in recent reviews for quality and freshness.
+Clamato offers no-reservation seafood towers and daily catches next to the popular Septime, with consistent quality from top recommendations.[1] Seulement Sea earns 4.8 ratings for fresh oysters, scallops, and mussels in a charming setting.[4] Le Seafood impresses with 9.3/10 scores on TheFork for langoustines, carpaccio, and attentive service, ideal for splurges.[17]
 
-- **Le Crabe Marteau** (16 Rue des Acacias, 75017): Casual brasserie with a cozy atmosphere, praised for fresh seafood dishes and friendly service; 4.6 stars from over 1,100 reviews.[2]
-- **Fish La Boissonnerie** (69 Rue de Seine, 75006): Saint-Germain bistro in a former fishmonger's, known for flavorful fish soups and daily-open hours; Travelers' Choice award with 4.3 stars from 1,154 reviews.[23][25]
-- **Sur Mer**: Charming spot lauded for creamy oysters, ceviche, and accommodating staff in a casual setting.[2][9]
-- **Sphère**: Luxurious haute French option with artistic seafood presentations; 4.8 stars from 454 reviews.[2]
-- **Le Vent d'Armor**: Tops TripAdvisor lists at 4.8 stars from 503 reviews for exceptional seafood.[26]
-
-## Michelin and Classic Favorites
-For elevated experiences, seek these enduring names.
-
-- **Le Duc**: Tradition of simply prepared, outstanding seafood with courteous service.[1][13]
-- **Dessirier Seafood**: Generous portions like lobster gratin and fresh oysters; 4.1 stars.[1][24]
-- **Restaurant Divellec** (18 Rue Fabert, 75007): Michelin-starred near Hôtel des Invalides, ideal for special occasions.[9][13]
-- **Prunier**: Historic for seafood and caviar.[1]
+## Classic Favorites
+Fish La Boissonnerie in Saint-Germain serves inventive fish like tuna carpaccio and monkfish with a strong wine list, rated 4.3 on Tripadvisor.[9] La Cagouille specializes in simply prepared seafood in a neo-Art Deco space.[5] Le Duc provides elegant, impeccable dishes like sole meunière in wood-paneled surroundings.[23]
 
 ## Staying Updated
-Check platforms like TripAdvisor for 2026 reviews, as rankings shift with new openings like Marina les Maquereaux (Seine-side oysters and cocktails).[7][26] Reserve via TheFork or restaurant sites, especially for terraces in warmer months.[8] Follow Paris By Mouth or World of Mouth for chef-recommended updates.[4][5]
+Check sites like TheFork, Tripadvisor, or World of Mouth for latest reviews and reservations, as menus reflect daily catches.[13][20][1] Follow Instagram profiles of spots like Girafe or Helen for new openings and specials into 2026.[7][6] Local guides from Le Fooding or Michelin update frequently for current trends.[12][26]

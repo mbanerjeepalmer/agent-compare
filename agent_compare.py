@@ -145,14 +145,29 @@ async def call_parallel_task(prompt: str) -> AgentResult:
             lambda: client.task_run.result(task_run.run_id, api_timeout=120),
         )
 
+        # Convert output to dict if it's a Pydantic model (TaskRunJsonOutput)
+        output = run_result.output
+        if hasattr(output, "model_dump"):
+            output = output.model_dump()
+        elif hasattr(output, "content"):
+            # Fall back to just the content if model_dump not available
+            output = output.content
+
+        # Extract text response from content if available
+        text_response = str(run_result.output)
+        if hasattr(run_result.output, "content") and isinstance(
+            run_result.output.content, dict
+        ):
+            text_response = str(run_result.output.content.get("output", text_response))
+
         return AgentResult(
             agent_name="parallel_task",
             success=True,
             raw_response={
                 "run_id": task_run.run_id,
-                "output": run_result.output,
+                "output": output,
             },
-            text_response=str(run_result.output),
+            text_response=text_response,
         )
     except Exception as e:
         return AgentResult(
@@ -293,22 +308,25 @@ def save_results(results: list[AgentResult], input_file: Path) -> None:
     stem = input_file.stem
 
     for result in results:
-        json_path = output_dir / f"{result.agent_name}_{stem}.json"
-        json_data = {
-            "agent_name": result.agent_name,
-            "success": result.success,
-            "raw_response": result.raw_response,
-            "error": result.error,
-        }
-        json_path.write_text(json.dumps(json_data, indent=2))
+        try:
+            json_path = output_dir / f"{result.agent_name}_{stem}.json"
+            json_data = {
+                "agent_name": result.agent_name,
+                "success": result.success,
+                "raw_response": result.raw_response,
+                "error": result.error,
+            }
+            json_path.write_text(json.dumps(json_data, indent=2))
 
-        if result.text_response:
-            md_path = output_dir / f"{result.agent_name}_{stem}.md"
-            md_path.write_text(result.text_response)
+            if result.text_response:
+                md_path = output_dir / f"{result.agent_name}_{stem}.md"
+                md_path.write_text(result.text_response)
 
-        status = "+" if result.success else "x"
-        msg = result.error if result.error else "OK"
-        typer.echo(f"{status} {result.agent_name}: {msg}")
+            status = "+" if result.success else "x"
+            msg = result.error if result.error else "OK"
+            typer.echo(f"{status} {result.agent_name}: {msg}")
+        except Exception as e:
+            typer.echo(f"! {result.agent_name}: Failed to save - {e}")
 
 
 @app.command()

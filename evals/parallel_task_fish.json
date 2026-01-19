@@ -1,6 +1,129 @@
 {
   "agent_name": "parallel_task",
-  "success": false,
-  "raw_response": null,
-  "error": "'TaskRun' object has no attribute 'result'"
+  "success": true,
+  "raw_response": {
+    "run_id": "trun_e123a90004cf41dd95c7edd16b727f95",
+    "output": {
+      "basis": [
+        {
+          "field": "output",
+          "reasoning": "The user wants to stay updated on the best fish restaurants in Paris. I have compiled a list of restaurants mentioned across the provided search results, which include articles from Eating Europe, Paris by Mouth, the Michelin Guide, TripAdvisor, and World of Mouth. Each restaurant listed is identified as a seafood or fish establishment in Paris.",
+          "citations": [
+            {
+              "url": "https://www.eatingeurope.com/blog/seafood-restaurant-paris/",
+              "excerpts": [
+                "The 7 Best Seafood Restaurants In Paris > **Clamato**",
+                "The 7 Best Seafood Restaurants In Paris > **La Cagouille**",
+                "The 7 Best Seafood Restaurants In Paris > **Restaurant Divellec**",
+                "The 7 Best Seafood Restaurants In Paris > **Sur Mer**",
+                "The 7 Best Seafood Restaurants In Paris > **Prunier Victor Hugo par Yannick All\u00e9no**",
+                "The 7 Best Seafood Restaurants In Paris > **Le Crabe Marteau**",
+                "The 7 Best Seafood Restaurants In Paris > **Langousta**"
+              ],
+              "title": "The 7 Best Seafood Restaurants In Paris | Eating Europe"
+            },
+            {
+              "url": "https://parisbymouth.com/category/food-style/oysters-seafood/",
+              "excerpts": [
+                "Section Title: Oysters & Seafood > [Au Pied de Cochon](https://parisbymouth.com/au-pied-de-cochon/)",
+                "Section Title: Oysters & Seafood > [Le Duc](https://parisbymouth.com/le-duc/)",
+                "Section Title: Oysters & Seafood > [Soces](https://parisbymouth.com/soces/)",
+                "Section Title: Oysters & Seafood > [Prunier](https://parisbymouth.com/prunier/)",
+                "Section Title: Oysters & Seafood > [Vive](https://parisbymouth.com/vive/)",
+                "Section Title: Oysters & Seafood > [L\u2019Ecailler du Bistrot](https://parisbymouth.com/lecailler-du-bistrot/)",
+                "Section Title: Oysters & Seafood > [Clamato](https://parisbymouth.com/clamato-paris-septime/)",
+                "Section Title: Oysters & Seafood > [Hu\u00eetrerie R\u00e9gis](https://parisbymouth.com/huitrerie-regis/)",
+                "Section Title: Oysters & Seafood > [Le Collier de la Reine](https://parisbymouth.com/le-collier-de-la-reine/)",
+                "Section Title: Oysters & Seafood > [L\u2019Avant Comptoir de la Mer](https://parisbymouth.com/lavant-comptoir-de-la-mer/)",
+                "Section Title: Oysters & Seafood > [Le Chardenoux](https://parisbymouth.com/le-chardenoux/)",
+                "Section Title: Oysters & Seafood > [Girafe](https://parisbymouth.com/girafe/)",
+                "Section Title: Oysters & Seafood > [Le D\u00f4me](https://parisbymouth.com/our-guide-to-paris-le-dome/)",
+                "Section Title: Oysters & Seafood > [L\u2019Ecume Saint-Honor\u00e9](https://parisbymouth.com/lecume-st-honore/)",
+                "Section Title: Oysters & Seafood > [Garnier](https://parisbymouth.com/garnier/)",
+                "Section Title: Oysters & Seafood > [Le Mary Celeste](https://parisbymouth.com/le-mary-celeste/)"
+              ],
+              "title": "Oysters & Seafood | PARIS BY MOUTH"
+            },
+            {
+              "url": "https://guide.michelin.com/us/en/ile-de-france/paris/restaurants/seafood-1096",
+              "excerpts": [
+                "Section Title: Paris, France and surroundings: 1-14 of 14 restaurants > [Marius](/us/en/ile-de-france/paris/restaurant/marius-1216454)",
+                "Section Title: Paris, France and surroundings: 1-14 of 14 restaurants > ... > [Clamato](/us/en/ile-de-france/paris/restaurant/clamato)",
+                "Section Title: Paris, France and surroundings: 1-14 of 14 restaurants > ... > [La M\u00e9diterran\u00e9e](/us/en/ile-de-france/paris/restaurant/la-mediterranee)",
+                "Section Title: Paris, France and surroundings: 1-14 of 14 restaurants > ... > [Le Duc](/us/en/ile-de-france/paris/restaurant/le-duc)",
+                "Section Title: Paris, France and surroundings: 1-14 of 14 restaurants > ... > [Helen](/us/en/ile-de-france/paris/restaurant/helen)",
+                "Section Title: Paris, France and surroundings: 1-14 of 14 restaurants > ... > [Marius et Janette](/us/en/ile-de-france/paris/restaurant/marius-et-janette)",
+                "Section Title: Paris, France and surroundings: 1-14 of 14 restaurants > ... > [VIVE, Maison Mer](/us/en/ile-de-france/paris/restaurant/vive-maison-mer)",
+                "Section Title: Paris, France and surroundings: 1-14 of 14 restaurants > ... > [Langosteria](/us/en/ile-de-france/paris/restaurant/langosteria-1198448)",
+                "Section Title: Paris, France and surroundings: 1-14 of 14 restaurants > ... > [Brasserie Lutetia](/us/en/ile-de-france/paris/restaurant/brasserie-lutetia)",
+                "Section Title: ... > [Gaya par Pierre Gagnaire](/us/en/ile-de-france/paris/restaurant/gaya-par-pierre-gagnaire)",
+                "Section Title: Paris, France and surroundings: 1-14 of 14 restaurants > ... > [Divellec](/us/en/ile-de-france/paris/restaurant/divellec)",
+                "Section Title: Paris, France and surroundings: 1-14 of 14 restaurants > ... > [Petrossian](/us/en/ile-de-france/paris/restaurant/petrossian)",
+                "Section Title: Paris, France and surroundings: 1-14 of 14 restaurants > ... > [Dessirier](/us/en/ile-de-france/paris/restaurant/dessirier-par-rostang-pere-et-filles)",
+                "Section Title: Paris, France and surroundings: 1-14 of 14 restaurants > ... > [Prunier](/us/en/ile-de-france/paris/restaurant/prunier)"
+              ],
+              "title": "Paris Seafood MICHELIN Restaurants \u2013 the MICHELIN Guide France"
+            },
+            {
+              "url": "https://www.tripadvisor.com/Restaurants-g187147-c33-Paris_Ile_de_France.html",
+              "excerpts": [
+                "[* * *](/Restaurant_Review-g187147-d10041740-Reviews-Le_Vent_d_Armor-Paris_Ile_de_France.html)\n[1. Le Vent d'Armor](/Restaurant_Review-g187147-d10041740-Reviews-Le_Vent_d_Armor-Paris_Ile_de_France.html)",
+                "[* * *](/Restaurant_Review-g187147-d2614558-Reviews-Huitres_et_Saumons_de_Passy-Paris_Ile_de_France.html)\n[2. Hu\u00eetres et Saumons de Passy](/Restaurant_Review-g187147-d2614558-Reviews-Huitres_et_Saumons_de_Passy-Paris_Ile_de_France.html)",
+                "[* * *](/Restaurant_Review-g187147-d26405745-Reviews-Ostra_Paris-Paris_Ile_de_France.html)\n[3. Ostra Paris](/Restaurant_Review-g187147-d26405745-Reviews-Ostra_Paris-Paris_Ile_de_France.html)",
+                "[* * *](/Restaurant_Review-g187147-d1501847-Reviews-Vin_et_Maree_Voltaire_Nation-Paris_Ile_de_France.html)\n[4. Vin et Mar\u00e9e - Voltaire Nation](/Restaurant_Review-g187147-d1501847-Reviews-Vin_et_Maree_Voltaire_Nation-Paris_Ile_de_France.html)",
+                "[* * *](/Restaurant_Review-g187147-d1821374-Reviews-Huitrerie_Regis-Paris_Ile_de_France.html)\n[5. Huitrerie R\u00e9gis](/Restaurant_Review-g187147-d1821374-Reviews-Huitrerie_Regis-Paris_Ile_de_France.html)",
+                "[* * *](/Restaurant_Review-g187147-d6405552-Reviews-Bar_a_Iode_Saint_Germain-Paris_Ile_de_France.html)\n[6. Bar \u00e0 Iode - Saint Germain](/Restaurant_Review-g187147-d6405552-Reviews-Bar_a_Iode_Saint_Germain-Paris_Ile_de_France.html)",
+                "[* * *](/Restaurant_Review-g187147-d1817340-Reviews-Le_Crabe_Marteau-Paris_Ile_de_France.html)\n[7. Le Crabe Marteau](/Restaurant_Review-g187147-d1817340-Reviews-Le_Crabe_Marteau-Paris_Ile_de_France.html)",
+                "[* * *](/Restaurant_Review-g187147-d3388673-Reviews-Opium_La_Cabane-Paris_Ile_de_France.html)\n[8. Opium, La Cabane](/Restaurant_Review-g187147-d3388673-Reviews-Opium_La_Cabane-Paris_Ile_de_France.html)",
+                "[* * *](/Restaurant_Review-g187147-d8448398-Reviews-Juste-Paris_Ile_de_France.html)\n[9. Juste](/Restaurant_Review-g187147-d8448398-Reviews-Juste-Paris_Ile_de_France.html)",
+                "[* * *](/Restaurant_Review-g187147-d10044448-Reviews-Huguette_Bistro_de_la_Mer-Paris_Ile_de_France.html)\n[10. Huguette Bistro de la Mer](/Restaurant_Review-g187147-d10044448-Reviews-Huguette_Bistro_de_la_Mer-Paris_Ile_de_France.html)",
+                "[* * *](/Restaurant_Review-g187147-d718732-Reviews-La_Table_d_Aligre-Paris_Ile_de_France.html)\n[11. La Table d'Aligre](/Restaurant_Review-g187147-d718732-Reviews-La_Table_d_Aligre-Paris_Ile_de_France.html)",
+                "[* * *](/Restaurant_Review-g187147-d15110495-Reviews-Seulement_Sea-Paris_Ile_de_France.html)\n[12. Seulement Sea](/Restaurant_Review-g187147-d15110495-Reviews-Seulement_Sea-Paris_Ile_de_France.html)",
+                "[* * *](/Restaurant_Review-g187147-d10895021-Reviews-Le_Savarin-Paris_Ile_de_France.html)\n[13. Le Savarin](/Restaurant_Review-g187147-d10895021-Reviews-Le_Savarin-Paris_Ile_de_France.html)",
+                "[* * *](/Restaurant_Review-g187147-d3649519-Reviews-L_ilot-Paris_Ile_de_France.html)\n[14. L'ilot](/Restaurant_Review-g187147-d3649519-Reviews-L_ilot-Paris_Ile_de_France.html)",
+                "[* * *](/Restaurant_Review-g187147-d718632-Reviews-La_Cagouille-Paris_Ile_de_France.html)\n[22. La Cagouille](/Restaurant_Review-g187147-d718632-Reviews-La_Cagouille-Paris_Ile_de_France.html)",
+                "[* * *](/Restaurant_Review-g187147-d786886-Reviews-Dessirier_Seafood-Paris_Ile_de_France.html)\nMICHELIN\n[29. Dessirier Seafood](/Restaurant_Review-g187147-d786886-Reviews-Dessirier_Seafood-Paris_Ile_de_Fra",
+                "[* * *](/Restaurant_Review-g187147-d720142-Reviews-Vin_et_Maree_Suffren_Ecole_Militaire-Paris_Ile_de_France.html)\n[30. Vin et Maree Suffren Ecole Militaire](/Restaurant_Review-g187147-d720142-Reviews-Vin_et_Maree_Suffren_Ecole_Militaire-Paris_Ile_de_France.html)",
+                "[* * *](/Restaurant_Review-g187147-d13442082-Reviews-Homer_Lobster-Paris_Ile_de_France.html)\n[27. Homer Lobster](/Restaurant_Review-g187147-d13442082-Reviews-Homer_Lobster-Paris_Ile_de_France.html)",
+                " *](/Restaurant_Review-g187147-d4134670-Reviews-Helen-Paris_Ile_de_France.html)\nMICHELIN\n[28. Helen](/Restaurant_Review-g187147-d4134670-Reviews-Helen-Paris_Ile_de_France.",
+                " * *](/Restaurant_Review-g187147-d5937604-Reviews-Clamato-Paris_Ile_de_France.html)\nMICHELIN\n[17. Clamato](/Restaurant_Review-g187147-d5937604-Reviews-Clamato-Paris_Ile_de_Franc",
+                "[* * *](/Restaurant_Review-g187147-d718097-Reviews-L_Ecailler_du_Bistrot-Paris_Ile_de_France.html)\n[18. L'Ecailler du Bistrot](/Restaurant_Review-g187147-d718097-Reviews-L_Ecailler_du_Bistrot-Paris_Ile_de_France.html)",
+                "[* * *](/Restaurant_Review-g187147-d10376339-Reviews-MERSEA_Beaupassage-Paris_Ile_de_France.html)\n[19. MERSEA Beaupassage](/Restaurant_Review-g187147-d10376339-Reviews-MERSEA_Beaupassage-Paris_Ile_de_France.html)",
+                "[* * *](/Restaurant_Review-g187147-d718699-Reviews-La_Mascotte_Montmartre-Paris_Ile_de_France.html)\n[20. La Mascotte Montmartre](/Restaurant_Review-g187147-d718699-Reviews-La_Mascotte_Montmartre-Paris_Ile_de_France.html)",
+                "[* * *](/Restaurant_Review-g187147-d777376-Reviews-Le_Bistrot_du_Dome-Paris_Ile_de_France.html)\n[24. Le Bistrot du Dome](/Restaurant_Review-g187147-d777376-Reviews-Le_Bistrot_du_Dome-Paris_Ile_de_France.html)",
+                "[* * *](/Restaurant_Review-g187147-d25083032-Reviews-Poget_De_Witte-Paris_Ile_de_France.html)\n[25. Poget & De Witte](/Restaurant_Review-g187147-d25083032-Reviews-Poget_De_Witte-Paris_Ile_de_France.html)",
+                "[* * *](/Restaurant_Review-g187147-d720140-Reviews-Vin_et_Maree_Maine_Montparnasse-Paris_Ile_de_France.html)\n[26. Vin et Mar\u00e9e Maine - Montparnasse](/Restaurant_Review-g187147-d720140-Reviews-Vin_et_Maree_Maine_Montparnasse-Paris_Ile_de_France.html)"
+              ],
+              "title": "THE 10 BEST Seafood Restaurants in Paris (Updated 2026)"
+            },
+            {
+              "url": "https://www.worldofmouth.app/articles/best-seafood-restaurants-in-paris",
+              "excerpts": [
+                "[## Clamato](/restaurants/clamato)",
+                "[## Sur Mer](/restaurants/sur-mer)",
+                "[## La Table d'Akihiro](/restaurants/la-table-dakihiro)",
+                "[## Le D\u00f4me Caf\u00e9](/restaurants/le-dme-cafe)",
+                "[## Le Caf\u00e9 Marly](/restaurants/le-cafe-marly)",
+                "[## Le George](/restaurants/le-george)",
+                "[## Le Mary Celeste](/restaurants/le-mary-celeste)",
+                "[## Sanukiya](/restaurants/sanukiya)",
+                "[## Quinsou](/restaurants/quinsou)",
+                "[## Langosteria - Cheval Blanc Paris](/restaurants/langosteria---cheval-blanc-paris)",
+                "[## Poissonnerie Viot](/restaurants/poissonnerie-viot)"
+              ],
+              "title": "The 11 Seafood Restaurants in Paris in 2025 \u2013 World of Mouth"
+            }
+          ],
+          "confidence": "high"
+        }
+      ],
+      "content": {
+        "output": "Here are some of the top fish restaurants in Paris:\n\n*   Clamato\n*   La Cagouille\n*   Restaurant Divellec\n*   Sur Mer\n*   Prunier Victor Hugo par Yannick All\u00e9no\n*   Le Crabe Marteau\n*   Langousta\n*   Au Pied de Cochon\n*   Le Duc\n*   Soces\n*   Vive / VIVE, Maison Mer\n*   L\u2019Ecailler du Bistrot\n*   Hu\u00eetrerie R\u00e9gis\n*   Le Collier de la Reine\n*   L\u2019Avant Comptoir de la Mer\n*   Le Chardenoux\n*   Girafe\n*   Le D\u00f4me / Le D\u00f4me Caf\u00e9 / Le D\u00f4me Montparnasse\n*   L\u2019Ecume Saint-Honor\u00e9\n*   Garnier\n*   Le Mary Celeste\n*   Marius\n*   La M\u00e9diterran\u00e9e\n*   Helen\n*   Marius et Janette\n*   Langosteria / Langosteria - Cheval Blanc Paris\n*   Brasserie Lutetia\n*   Gaya par Pierre Gagnaire\n*   Petrossian\n*   Dessirier / Dessirier Seafood\n*   Le Vent d'Armor\n*   Hu\u00eetres et Saumons de Passy\n*   Ostra Paris\n*   Vin et Mar\u00e9e - Voltaire Nation / Vin et Mar\u00e9e Maine - Montparnasse / Vin et Maree Suffren Ecole Militaire\n*   Bar \u00e0 Iode - Saint Germain\n*   Opium, La Cabane\n*   Juste\n*   Huguette Bistro de la Mer\n*   La Table d'Aligre\n*   Seulement Sea\n*   Le Savarin\n*   L'ilot\n*   L'Huitrier\n*   Chasse maree\n*   MERSEA Beaupassage\n*   La Mascotte Montmartre\n*   Le Bistrot du Dome\n*   Poget & De Witte\n*   Homer Lobster\n*   La Table d'Akihiro\n*   Le Caf\u00e9 Marly\n*   Le George\n*   Sanukiya\n*   Quinsou\n*   Poissonnerie Viot"
+      },
+      "type": "json",
+      "beta_fields": null,
+      "output_schema": {}
+    }
+  },
+  "error": null
 }

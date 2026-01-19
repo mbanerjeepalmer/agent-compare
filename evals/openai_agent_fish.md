@@ -1,43 +1,40 @@
-Great choice—Paris has some outstanding fish and seafood restaurants! Here’s how you can stay up-to-date with the **best fish restaurants in Paris**:
-
-### **How to Stay Updated**
-
-1. **Follow Reputable Food Guides and Websites:**
-    - **Michelin Guide** ([website](https://guide.michelin.com/fr/fr)): Regularly updated with reviews and new additions. Use “seafood” or “poisson” filters.
-    - **Le Fooding** ([website](https://lefooding.com)): Trendy and updated, offering contemporary gems and local favorites.
-    - **Time Out Paris** ([website](https://www.timeout.fr/paris)): Features roundups and recent openings.
-    - **Paris by Mouth** ([website](https://parisbymouth.com)): English-language resource with curated lists.
-
-2. **Follow Food Influencers on Instagram:**
-   - @paris.with.me – restaurant discoveries in Paris.
-   - @lefooding – latest trendy and established addresses.
-   - @lost.in.cheeseland – English-language updates.
-
-3. **Join Facebook Groups & Forums:**
-    - “Paris Foodies” or “Food in Paris” groups are active and updated with real-time restaurant feedback.
-
-4. **Check Google Maps and TripAdvisor Regularly:**
-    - Search “best poissonnerie” or “best fish restaurant Paris” and filter by recent reviews.
+Great choice—Paris is home to some of Europe’s most amazing fish and seafood restaurants! To stay up to date, here are some tips and resources, plus a list of current top-rated spots (as of 2024):
 
 ---
+### How to Stay Up to Date
 
-### **Top-Rated Fish & Seafood Restaurants in Paris (2024)**
+1. **Instagram & Social Media**
+   - Follow hashtags like **#ParisSeafood** or **#ParisFishRestaurant**.
+   - Follow Paris-based foodies: @parisfoodaffair, @parisfoodguy, @parisbymouth.
 
-Here’s a current list to get you started (double-check for openings/closures):
+2. **Food Blogs & Websites**
+   - [Paris by Mouth](https://parisbymouth.com) – Regular updates on restaurant news and reviews.
+   - [Le Fooding](https://lefooding.com/en) – Focuses on trendy and top-quality restaurants.
+   - [TimeOut Paris](https://www.timeout.fr/paris/en/restaurants) – Curated restaurant lists.
 
-- **Le Duc** (6th): Legendary spot for seafood, ultra-fresh.
-- **Divellec** (7th): Michelin-starred, refined seafood in chic setting.
-- **Clamato** (11th): Trendy, no-reservations, creative plates.
-- **L’Huîtrerie Régis** (6th): Tiny spot, oysters and shellfish.
-- **Sur Mer** (11th): Modern, seasonal, small plates.
-- **Astair** (2nd): Beautiful brasserie, classic seafood platters.
-- **Poissonnerie du Dôme** (14th): Historic, always fresh.
+3. **French Restaurant Guides**
+   - **Michelin Guide**: Features the most acclaimed seafood spots.
+   - **Gault & Millau**: Another solid reference for quality and trends.
+
+4. **Google & TripAdvisor**
+   - Search "[best fish restaurants Paris](https://www.google.com/search?q=best+fish+restaurants+paris)" and check recent reviews/ratings.
 
 ---
+### Top Fish & Seafood Restaurants in Paris (2024)
 
-### **Pro Tips**
-- **Book in advance** for popular places, especially weekends.
-- **Check for seasonal specials**—some places have rotating menus based on market catch.
-- Consider visiting **La Marée Passy** (16th) for a traditional fish market/restaurant combo.
+- **Le Duc** *(14th arrondissement)* – Legendary, elegant spot dedicated to ultra-fresh fish and shellfish.  
+- **L’Ecailler du Bistrot** *(11th)* – Amazing oysters, fantastic seafood platters, bistro vibe.  
+- **Clamato** *(11th)* – Trendy, no-reservation seafood restaurant by the Septime team.  
+- **Sur Mer** *(11th)* – Tiny, creative, budget-friendly with daily changing menu.  
+- **Vivant 2** *(10th)* – Renowned for innovative fish and natural wines.  
+- **Dessirier** *(17th)* – Modern, smart seafood brasserie from chef Michel Rostang.  
+- **La Marée Jeanne** *(2nd)* – Casual, affordable, inventive fish and seafood.  
+- **Divellec** *(7th)* – Chic, Michelin-starred, perfect for a splurge night.
 
-If you want **monthly updates** or want to know about new openings, I can create an alert or send a list of newsletters to sign up for. Let me know if you want that!
+---
+**Pro Tips:**
+- Reservations are strongly recommended, especially Thursday-Sunday.
+- Many places have rotating menus, so Instagram/website updates are helpful.
+- For the freshest catch, lunch is often an excellent time for seafood platters and daily specials.
+
+Would you like updates on new or trending spots every few months? Or info on hidden gems/less touristy locations?
