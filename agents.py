@@ -7,7 +7,6 @@ import os
 from pathlib import Path
 from typing import Any
 
-import httpx
 import typer
 from dotenv import load_dotenv
 from pydantic import BaseModel
@@ -19,6 +18,7 @@ app = typer.Typer(help="Compare multiple AI agent SDKs on the same input.")
 
 class AgentResult(BaseModel):
     """Result from an agent call."""
+
     agent_name: str
     success: bool
     raw_response: dict[str, Any] | None = None
@@ -26,39 +26,35 @@ class AgentResult(BaseModel):
     error: str | None = None
 
 
-async def call_claude_agent(prompt: str, client: httpx.AsyncClient) -> AgentResult:
-    """Call Claude Agent SDK via API."""
-    api_key = os.getenv("ANTHROPIC_API_KEY")
-    if not api_key:
+async def call_claude_agent(prompt: str) -> AgentResult:
+    """Call Claude Agent SDK."""
+    if not os.getenv("ANTHROPIC_API_KEY"):
         return AgentResult(
-            agent_name="claude_agent",
-            success=False,
-            error="ANTHROPIC_API_KEY not set"
+            agent_name="claude_agent", success=False, error="ANTHROPIC_API_KEY not set"
         )
 
     try:
-        response = await client.post(
-            "https://api.anthropic.com/v1/messages",
-            headers={
-                "x-api-key": api_key,
-                "anthropic-version": "2023-06-01",
-                "content-type": "application/json",
-            },
-            json={
-                "model": "claude-sonnet-4-20250514",
-                "max_tokens": 4096,
-                "messages": [{"role": "user", "content": prompt}],
-            },
-            timeout=120.0,
-        )
-        response.raise_for_status()
-        data = response.json()
-        text = data.get("content", [{}])[0].get("text", "")
+        from claude_agent_sdk import ClaudeAgentOptions, query
+
+        result_text = ""
+        raw_messages = []
+
+        async for message in query(
+            prompt=prompt,
+            options=ClaudeAgentOptions(
+                allowed_tools=["Read", "Glob", "Grep", "WebSearch", "WebFetch"],
+                permission_mode="bypassPermissions",
+            ),
+        ):
+            raw_messages.append(str(message))
+            if hasattr(message, "result"):
+                result_text = message.result
+
         return AgentResult(
             agent_name="claude_agent",
             success=True,
-            raw_response=data,
-            text_response=text,
+            raw_response={"messages": raw_messages},
+            text_response=result_text,
         )
     except Exception as e:
         return AgentResult(
@@ -68,38 +64,32 @@ async def call_claude_agent(prompt: str, client: httpx.AsyncClient) -> AgentResu
         )
 
 
-async def call_openai_agent(prompt: str, client: httpx.AsyncClient) -> AgentResult:
-    """Call OpenAI Agents SDK via API."""
-    api_key = os.getenv("OPENAI_API_KEY")
-    if not api_key:
+async def call_openai_agent(prompt: str) -> AgentResult:
+    """Call OpenAI Agents SDK."""
+    if not os.getenv("OPENAI_API_KEY"):
         return AgentResult(
-            agent_name="openai_agent",
-            success=False,
-            error="OPENAI_API_KEY not set"
+            agent_name="openai_agent", success=False, error="OPENAI_API_KEY not set"
         )
 
     try:
-        response = await client.post(
-            "https://api.openai.com/v1/chat/completions",
-            headers={
-                "Authorization": f"Bearer {api_key}",
-                "Content-Type": "application/json",
-            },
-            json={
-                "model": "gpt-4o",
-                "messages": [{"role": "user", "content": prompt}],
-                "max_tokens": 4096,
-            },
-            timeout=120.0,
+        from agents import Agent, Runner
+
+        agent = Agent(
+            name="Assistant",
+            instructions="You are a helpful assistant. Answer the user's question thoroughly.",
         )
-        response.raise_for_status()
-        data = response.json()
-        text = data.get("choices", [{}])[0].get("message", {}).get("content", "")
+
+        # Run in executor since Runner.run_sync is blocking
+        loop = asyncio.get_event_loop()
+        result = await loop.run_in_executor(
+            None, lambda: Runner.run_sync(agent, prompt)
+        )
+
         return AgentResult(
             agent_name="openai_agent",
             success=True,
-            raw_response=data,
-            text_response=text,
+            raw_response={"final_output": result.final_output},
+            text_response=result.final_output,
         )
     except Exception as e:
         return AgentResult(
@@ -109,58 +99,51 @@ async def call_openai_agent(prompt: str, client: httpx.AsyncClient) -> AgentResu
         )
 
 
-async def call_parallel_task(prompt: str, client: httpx.AsyncClient) -> AgentResult:
+async def call_parallel_task(prompt: str) -> AgentResult:
     """Call Parallel Task API."""
     api_key = os.getenv("PARALLEL_API_KEY")
     if not api_key:
         return AgentResult(
-            agent_name="parallel_task",
-            success=False,
-            error="PARALLEL_API_KEY not set"
+            agent_name="parallel_task", success=False, error="PARALLEL_API_KEY not set"
         )
 
     try:
-        # Create task
-        response = await client.post(
-            "https://api.parallel.ai/v1/task_run",
-            headers={
-                "Authorization": f"Bearer {api_key}",
-                "Content-Type": "application/json",
-            },
-            json={
-                "input": prompt,
-                "processor": "base",
-            },
-            timeout=30.0,
+        from parallel_web import Parallel
+
+        client = Parallel(api_key=api_key)
+
+        # Run in executor since SDK may be blocking
+        loop = asyncio.get_event_loop()
+        task_run = await loop.run_in_executor(
+            None,
+            lambda: client.task_run.create(
+                input=prompt,
+                processor="base",
+            ),
         )
-        response.raise_for_status()
-        task_data = response.json()
-        run_id = task_data.get("run_id")
 
-        # Poll for result
-        for _ in range(60):  # max 60 attempts
+        # Poll for completion
+        for _ in range(60):
             await asyncio.sleep(2)
-            result_response = await client.get(
-                f"https://api.parallel.ai/v1/task_run/{run_id}",
-                headers={"Authorization": f"Bearer {api_key}"},
-                timeout=30.0,
+            status_result = await loop.run_in_executor(
+                None, lambda: client.task_run.retrieve(task_run.run_id)
             )
-            result_response.raise_for_status()
-            result_data = result_response.json()
 
-            if result_data.get("status") == "completed":
+            if status_result.status == "completed":
                 return AgentResult(
                     agent_name="parallel_task",
                     success=True,
-                    raw_response=result_data,
-                    text_response=result_data.get("result", ""),
+                    raw_response={
+                        "run_id": task_run.run_id,
+                        "result": status_result.result,
+                    },
+                    text_response=str(status_result.result),
                 )
-            elif result_data.get("status") in ("failed", "cancelled"):
+            elif status_result.status in ("failed", "cancelled"):
                 return AgentResult(
                     agent_name="parallel_task",
                     success=False,
-                    raw_response=result_data,
-                    error=f"Task {result_data.get('status')}",
+                    error=f"Task {status_result.status}",
                 )
 
         return AgentResult(
@@ -176,36 +159,41 @@ async def call_parallel_task(prompt: str, client: httpx.AsyncClient) -> AgentRes
         )
 
 
-async def call_perplexity_pro(prompt: str, client: httpx.AsyncClient) -> AgentResult:
+async def call_perplexity_pro(prompt: str) -> AgentResult:
     """Call Perplexity Pro Search API."""
     api_key = os.getenv("PERPLEXITY_API_KEY")
     if not api_key:
         return AgentResult(
             agent_name="perplexity_pro",
             success=False,
-            error="PERPLEXITY_API_KEY not set"
+            error="PERPLEXITY_API_KEY not set",
         )
 
     try:
-        response = await client.post(
-            "https://api.perplexity.ai/chat/completions",
-            headers={
-                "Authorization": f"Bearer {api_key}",
-                "Content-Type": "application/json",
-            },
-            json={
-                "model": "sonar-pro",
-                "messages": [{"role": "user", "content": prompt}],
-            },
-            timeout=120.0,
+        from perplexity import Perplexity
+
+        client = Perplexity(api_key=api_key)
+
+        messages = [{"role": "user", "content": prompt}]
+
+        # Run in executor since SDK may be blocking
+        loop = asyncio.get_event_loop()
+        response = await loop.run_in_executor(
+            None,
+            lambda: client.chat.completions.create(
+                model="sonar-pro",
+                messages=messages,
+            ),
         )
-        response.raise_for_status()
-        data = response.json()
-        text = data.get("choices", [{}])[0].get("message", {}).get("content", "")
+
+        text = response.choices[0].message.content if response.choices else ""
+
         return AgentResult(
             agent_name="perplexity_pro",
             success=True,
-            raw_response=data,
+            raw_response=response.model_dump()
+            if hasattr(response, "model_dump")
+            else {"response": str(response)},
             text_response=text,
         )
     except Exception as e:
@@ -216,38 +204,66 @@ async def call_perplexity_pro(prompt: str, client: httpx.AsyncClient) -> AgentRe
         )
 
 
-async def call_google_adk(prompt: str, client: httpx.AsyncClient) -> AgentResult:
-    """Call Google ADK via Gemini API."""
+async def call_google_adk(prompt: str) -> AgentResult:
+    """Call Google ADK."""
     api_key = os.getenv("GOOGLE_API_KEY")
     if not api_key:
         return AgentResult(
-            agent_name="google_adk",
-            success=False,
-            error="GOOGLE_API_KEY not set"
+            agent_name="google_adk", success=False, error="GOOGLE_API_KEY not set"
         )
 
     try:
-        response = await client.post(
-            f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key={api_key}",
-            headers={"Content-Type": "application/json"},
-            json={
-                "contents": [{"parts": [{"text": prompt}]}],
-            },
-            timeout=120.0,
+        from google.adk.agents import Agent
+        from google.adk.runners import Runner
+        from google.adk.sessions import InMemorySessionService
+        from google.genai import types
+
+        # Set API key for google-genai
+        os.environ["GOOGLE_API_KEY"] = api_key
+
+        agent = Agent(
+            name="assistant",
+            model="gemini-2.0-flash",
+            description="A helpful assistant agent",
+            instruction="You are a helpful assistant. Answer the user's question thoroughly.",
         )
-        response.raise_for_status()
-        data = response.json()
-        text = (
-            data.get("candidates", [{}])[0]
-            .get("content", {})
-            .get("parts", [{}])[0]
-            .get("text", "")
+
+        session_service = InMemorySessionService()
+        session = session_service.create_session(
+            app_name="agent_compare",
+            user_id="user",
         )
+
+        runner = Runner(
+            agent=agent,
+            app_name="agent_compare",
+            session_service=session_service,
+        )
+
+        content = types.Content(
+            role="user",
+            parts=[types.Part.from_text(prompt)],
+        )
+
+        result_text = ""
+        raw_events = []
+
+        async for event in runner.run_async(
+            user_id="user",
+            session_id=session.id,
+            new_message=content,
+        ):
+            raw_events.append(str(event))
+            if hasattr(event, "content") and event.content:
+                for part in event.content.parts:
+                    if hasattr(part, "text") and part.text:
+                        result_text += part.text
+
         return AgentResult(
             agent_name="google_adk",
             success=True,
-            raw_response=data,
-            text_response=text,
+            raw_response={"events": raw_events},
+            text_response=result_text,
         )
     except Exception as e:
         return AgentResult(
@@ -257,66 +273,67 @@ async def call_google_adk(prompt: str, client: httpx.AsyncClient) -> AgentResult
         )
 
 
-async def call_manus_api(prompt: str, client: httpx.AsyncClient) -> AgentResult:
+async def call_manus_api(prompt: str) -> AgentResult:
     """Call Manus API."""
     api_key = os.getenv("MANUS_API_KEY")
     if not api_key:
         return AgentResult(
-            agent_name="manus_api",
-            success=False,
-            error="MANUS_API_KEY not set"
+            agent_name="manus_api", success=False, error="MANUS_API_KEY not set"
         )
 
     try:
-        # Create task
-        response = await client.post(
-            "https://open.manus.im/api/tasks",
-            headers={
-                "Authorization": f"Bearer {api_key}",
-                "Content-Type": "application/json",
-            },
-            json={"task": prompt},
-            timeout=30.0,
-        )
-        response.raise_for_status()
-        task_data = response.json()
-        task_id = task_data.get("task_id") or task_data.get("id")
+        import httpx
 
-        # Poll for result
-        for _ in range(120):  # max 120 attempts (4 min)
-            await asyncio.sleep(2)
-            result_response = await client.get(
-                f"https://open.manus.im/api/tasks/{task_id}",
-                headers={"Authorization": f"Bearer {api_key}"},
+        async with httpx.AsyncClient() as client:
+            # Create task
+            response = await client.post(
+                "https://open.manus.im/v1/tasks",
+                headers={
+                    "Authorization": f"Bearer {api_key}",
+                    "Content-Type": "application/json",
+                },
+                json={"task": prompt},
                 timeout=30.0,
             )
-            result_response.raise_for_status()
-            result_data = result_response.json()
+            response.raise_for_status()
+            task_data = response.json()
+            task_id = task_data.get("task_id") or task_data.get("id")
 
-            status = result_data.get("status", "").lower()
-            if status in ("completed", "done", "success"):
-                text = result_data.get("result") or result_data.get("output") or ""
-                if isinstance(text, dict):
-                    text = json.dumps(text, indent=2)
-                return AgentResult(
-                    agent_name="manus_api",
-                    success=True,
-                    raw_response=result_data,
-                    text_response=str(text),
+            # Poll for result
+            for _ in range(120):
+                await asyncio.sleep(2)
+                result_response = await client.get(
+                    f"https://open.manus.im/v1/tasks/{task_id}",
+                    headers={"Authorization": f"Bearer {api_key}"},
+                    timeout=30.0,
                 )
-            elif status in ("failed", "error", "cancelled"):
-                return AgentResult(
-                    agent_name="manus_api",
-                    success=False,
-                    raw_response=result_data,
-                    error=f"Task {status}: {result_data.get('error', '')}",
-                )
+                result_response.raise_for_status()
+                result_data = result_response.json()
 
-        return AgentResult(
-            agent_name="manus_api",
-            success=False,
-            error="Task timed out",
-        )
+                status = result_data.get("status", "").lower()
+                if status in ("completed", "done", "success"):
+                    text = result_data.get("result") or result_data.get("output") or ""
+                    if isinstance(text, dict):
+                        text = json.dumps(text, indent=2)
+                    return AgentResult(
+                        agent_name="manus_api",
+                        success=True,
+                        raw_response=result_data,
+                        text_response=str(text),
+                    )
+                elif status in ("failed", "error", "cancelled"):
+                    return AgentResult(
+                        agent_name="manus_api",
+                        success=False,
+                        raw_response=result_data,
+                        error=f"Task {status}: {result_data.get('error', '')}",
+                    )
+
+            return AgentResult(
+                agent_name="manus_api",
+                success=False,
+                error="Task timed out",
+            )
     except Exception as e:
         return AgentResult(
             agent_name="manus_api",
@@ -327,16 +344,15 @@ async def call_manus_api(prompt: str, client: httpx.AsyncClient) -> AgentResult:
 
 async def run_all_agents(prompt: str) -> list[AgentResult]:
     """Run all agents concurrently."""
-    async with httpx.AsyncClient() as client:
-        tasks = [
-            call_claude_agent(prompt, client),
-            call_openai_agent(prompt, client),
-            call_parallel_task(prompt, client),
-            call_perplexity_pro(prompt, client),
-            call_google_adk(prompt, client),
-            call_manus_api(prompt, client),
-        ]
-        return await asyncio.gather(*tasks)
+    tasks = [
+        call_claude_agent(prompt),
+        call_openai_agent(prompt),
+        call_parallel_task(prompt),
+        call_perplexity_pro(prompt),
+        call_google_adk(prompt),
+        call_manus_api(prompt),
+    ]
+    return await asyncio.gather(*tasks)
 
 
 def save_results(results: list[AgentResult], input_file: Path) -> None:
@@ -361,7 +377,7 @@ def save_results(results: list[AgentResult], input_file: Path) -> None:
             md_path.write_text(result.text_response)
 
         # Print status
-        status = "✓" if result.success else "✗"
+        status = "+" if result.success else "x"
         msg = result.error if result.error else "OK"
         typer.echo(f"{status} {result.agent_name}: {msg}")
 
