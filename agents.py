@@ -8,11 +8,42 @@ from pathlib import Path
 from typing import Any
 
 import httpx
+import logfire
 import typer
 from dotenv import load_dotenv
 from pydantic import BaseModel
 
 load_dotenv()
+
+# Configure Logfire with auto-instrumentation
+# Set send_to_logfire='if-token-present' to work without auth during development
+# To enable cloud logging, run: logfire auth && logfire projects use <project>
+# Or set LOGFIRE_TOKEN env variable
+logfire.configure(
+    send_to_logfire="if-token-present",
+    service_name="anatole-slim",
+    scrubbing=False,
+    console=logfire.ConsoleOptions(min_log_level="debug", verbose=True),
+)
+logfire.instrument_httpx()  # Instrument all httpx clients (covers Manus API calls)
+logfire.instrument_openai()  # Instrument OpenAI SDK calls
+try:
+    logfire.instrument_openai_agents()  # Instrument OpenAI agents framework
+except ImportError:
+    pass  # Circular import due to this file being named agents.py
+
+# Claude Agent SDK instrumentation via Langsmith OTEL
+# Requires: pip install 'langsmith[claude-agent-sdk,otel]'
+# Note: Only ClaudeSDKClient is instrumented, not the top-level query() function
+os.environ.setdefault("LANGSMITH_OTEL_ENABLED", "true")
+os.environ.setdefault("LANGSMITH_OTEL_ONLY", "true")
+os.environ.setdefault("LANGSMITH_TRACING", "true")
+try:
+    from langsmith.integrations.claude_agent_sdk import configure_claude_agent_sdk
+
+    configure_claude_agent_sdk()
+except ImportError:
+    pass  # langsmith not installed
 
 app = typer.Typer(help="Compare multiple AI agent SDKs on the same input.")
 
@@ -35,20 +66,21 @@ async def call_claude_agent(prompt: str) -> AgentResult:
         )
 
     try:
-        from claude_agent_sdk import ClaudeAgentOptions, ResultMessage, query
+        from claude_agent_sdk import ClaudeAgentOptions, ClaudeSDKClient, ResultMessage
 
         result_text = ""
         raw_messages = []
 
-        async for message in query(
-            prompt=prompt,
+        async with ClaudeSDKClient(
             options=ClaudeAgentOptions(
                 allowed_tools=["WebSearch", "WebFetch"],
-            ),
-        ):
-            raw_messages.append(str(message))
-            if isinstance(message, ResultMessage):
-                result_text = getattr(message, "result", "") or ""
+            )
+        ) as client:
+            await client.query(prompt)
+            async for message in client.receive_response():
+                raw_messages.append(str(message))
+                if isinstance(message, ResultMessage):
+                    result_text = getattr(message, "result", "") or ""
 
         return AgentResult(
             agent_name="claude_agent",
@@ -120,7 +152,10 @@ async def call_parallel_task(prompt: str) -> AgentResult:
                 return AgentResult(
                     agent_name="parallel_task",
                     success=True,
-                    raw_response={"run_id": task_run.run_id, "result": status_result.result},
+                    raw_response={
+                        "run_id": task_run.run_id,
+                        "result": status_result.result,
+                    },
                     text_response=str(status_result.result),
                 )
             elif status_result.status in ("failed", "cancelled"):
