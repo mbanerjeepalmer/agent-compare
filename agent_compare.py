@@ -139,33 +139,20 @@ async def call_parallel_task(prompt: str) -> AgentResult:
             lambda: client.task_run.create(input=prompt, processor="base"),
         )
 
-        for _ in range(60):
-            await asyncio.sleep(2)
-            status_result = await loop.run_in_executor(
-                None, lambda: client.task_run.retrieve(task_run.run_id)
-            )
-
-            if status_result.status == "completed":
-                return AgentResult(
-                    agent_name="parallel_task",
-                    success=True,
-                    raw_response={
-                        "run_id": task_run.run_id,
-                        "result": status_result.result,
-                    },
-                    text_response=str(status_result.result),
-                )
-            elif status_result.status in ("failed", "cancelled"):
-                return AgentResult(
-                    agent_name="parallel_task",
-                    success=False,
-                    error=f"Task {status_result.status}",
-                )
+        # Use result() which blocks until completion (with timeout)
+        run_result = await loop.run_in_executor(
+            None,
+            lambda: client.task_run.result(task_run.run_id, api_timeout=120),
+        )
 
         return AgentResult(
             agent_name="parallel_task",
-            success=False,
-            error="Task timed out",
+            success=True,
+            raw_response={
+                "run_id": task_run.run_id,
+                "output": run_result.output,
+            },
+            text_response=str(run_result.output),
         )
     except Exception as e:
         return AgentResult(
@@ -235,7 +222,7 @@ async def call_google_adk(prompt: str) -> AgentResult:
         from google.adk.agents import Agent
         from google.adk.runners import Runner
         from google.adk.sessions import InMemorySessionService
-        from google.adk.tools import google_search
+        from google.adk.tools.google_search_tool import google_search
         from google.genai import types
 
         agent = Agent(
@@ -245,7 +232,7 @@ async def call_google_adk(prompt: str) -> AgentResult:
         )
 
         session_service = InMemorySessionService()
-        session = session_service.create_session(
+        session = await session_service.create_session(
             app_name="agent_compare",
             user_id="user",
         )

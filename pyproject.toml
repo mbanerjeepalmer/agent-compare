@@ -17,3 +17,9 @@ dependencies = [
     "python-dotenv>=1.2.1",
     "typer>=0.21.1",
 ]
+
+[dependency-groups]
+dev = [
+    "basedpyright>=1.37.1",
+    "pyright>=1.1.408",
+]
