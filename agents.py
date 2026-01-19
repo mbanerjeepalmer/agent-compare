@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 from typing import Any
 
+import httpx
 import typer
 from dotenv import load_dotenv
 from pydantic import BaseModel
@@ -34,7 +35,7 @@ async def call_claude_agent(prompt: str) -> AgentResult:
         )
 
     try:
-        from claude_agent_sdk import ClaudeAgentOptions, query
+        from claude_agent_sdk import ClaudeAgentOptions, ResultMessage, query
 
         result_text = ""
         raw_messages = []
@@ -42,13 +43,12 @@ async def call_claude_agent(prompt: str) -> AgentResult:
         async for message in query(
             prompt=prompt,
             options=ClaudeAgentOptions(
-                allowed_tools=["Read", "Glob", "Grep", "WebSearch", "WebFetch"],
-                permission_mode="bypassPermissions",
+                allowed_tools=["WebSearch", "WebFetch"],
             ),
         ):
             raw_messages.append(str(message))
-            if hasattr(message, "result"):
-                result_text = message.result
+            if isinstance(message, ResultMessage):
+                result_text = getattr(message, "result", "") or ""
 
         return AgentResult(
             agent_name="claude_agent",
@@ -74,16 +74,8 @@ async def call_openai_agent(prompt: str) -> AgentResult:
     try:
         from agents import Agent, Runner
 
-        agent = Agent(
-            name="Assistant",
-            instructions="You are a helpful assistant. Answer the user's question thoroughly.",
-        )
-
-        # Run in executor since Runner.run_sync is blocking
-        loop = asyncio.get_event_loop()
-        result = await loop.run_in_executor(
-            None, lambda: Runner.run_sync(agent, prompt)
-        )
+        agent = Agent(name="Assistant")
+        result = await Runner.run(agent, prompt)
 
         return AgentResult(
             agent_name="openai_agent",
@@ -112,17 +104,12 @@ async def call_parallel_task(prompt: str) -> AgentResult:
 
         client = Parallel(api_key=api_key)
 
-        # Run in executor since SDK may be blocking
         loop = asyncio.get_event_loop()
         task_run = await loop.run_in_executor(
             None,
-            lambda: client.task_run.create(
-                input=prompt,
-                processor="base",
-            ),
+            lambda: client.task_run.create(input=prompt, processor="base"),
         )
 
-        # Poll for completion
         for _ in range(60):
             await asyncio.sleep(2)
             status_result = await loop.run_in_executor(
@@ -133,10 +120,7 @@ async def call_parallel_task(prompt: str) -> AgentResult:
                 return AgentResult(
                     agent_name="parallel_task",
                     success=True,
-                    raw_response={
-                        "run_id": task_run.run_id,
-                        "result": status_result.result,
-                    },
+                    raw_response={"run_id": task_run.run_id, "result": status_result.result},
                     text_response=str(status_result.result),
                 )
             elif status_result.status in ("failed", "cancelled"):
@@ -174,26 +158,29 @@ async def call_perplexity_pro(prompt: str) -> AgentResult:
 
         client = Perplexity(api_key=api_key)
 
-        messages = [{"role": "user", "content": prompt}]
-
-        # Run in executor since SDK may be blocking
+        # Pro Search requires streaming and search_type="pro"
         loop = asyncio.get_event_loop()
         response = await loop.run_in_executor(
             None,
             lambda: client.chat.completions.create(
                 model="sonar-pro",
-                messages=messages,
+                messages=[{"role": "user", "content": prompt}],
+                stream=True,
+                web_search_options={"search_type": "pro"},
             ),
         )
 
-        text = response.choices[0].message.content if response.choices else ""
+        # Collect streamed response
+        text_parts = []
+        for chunk in response:
+            if chunk.choices and chunk.choices[0].delta.content:
+                text_parts.append(chunk.choices[0].delta.content)
+        text = "".join(text_parts)
 
         return AgentResult(
             agent_name="perplexity_pro",
             success=True,
-            raw_response=response.model_dump()
-            if hasattr(response, "model_dump")
-            else {"response": str(response)},
+            raw_response={"streamed": True},
             text_response=text,
         )
     except Exception as e:
@@ -216,16 +203,13 @@ async def call_google_adk(prompt: str) -> AgentResult:
         from google.adk.agents import Agent
         from google.adk.runners import Runner
         from google.adk.sessions import InMemorySessionService
+        from google.adk.tools import google_search
         from google.genai import types
 
-        # Set API key for google-genai
-        os.environ["GOOGLE_API_KEY"] = api_key
-
         agent = Agent(
-            name="assistant",
+            name="search_agent",
             model="gemini-2.0-flash",
-            description="A helpful assistant agent",
-            instruction="You are a helpful assistant. Answer the user's question thoroughly.",
+            tools=[google_search],
         )
 
         session_service = InMemorySessionService()
@@ -254,10 +238,9 @@ async def call_google_adk(prompt: str) -> AgentResult:
             new_message=content,
         ):
             raw_events.append(str(event))
-            if hasattr(event, "content") and event.content:
-                for part in event.content.parts:
-                    if hasattr(part, "text") and part.text:
-                        result_text += part.text
+            if event.is_final_response():
+                if event.content and event.content.parts:
+                    result_text = event.content.parts[0].text
 
         return AgentResult(
             agent_name="google_adk",
@@ -282,10 +265,7 @@ async def call_manus_api(prompt: str) -> AgentResult:
         )
 
     try:
-        import httpx
-
         async with httpx.AsyncClient() as client:
-            # Create task
             response = await client.post(
                 "https://open.manus.im/v1/tasks",
                 headers={
@@ -299,7 +279,6 @@ async def call_manus_api(prompt: str) -> AgentResult:
             task_data = response.json()
             task_id = task_data.get("task_id") or task_data.get("id")
 
-            # Poll for result
             for _ in range(120):
                 await asyncio.sleep(2)
                 result_response = await client.get(
@@ -361,7 +340,6 @@ def save_results(results: list[AgentResult], input_file: Path) -> None:
     stem = input_file.stem
 
     for result in results:
-        # Save raw JSON response
         json_path = output_dir / f"{result.agent_name}_{stem}.json"
         json_data = {
             "agent_name": result.agent_name,
@@ -371,12 +349,10 @@ def save_results(results: list[AgentResult], input_file: Path) -> None:
         }
         json_path.write_text(json.dumps(json_data, indent=2))
 
-        # Save text response if available
         if result.text_response:
             md_path = output_dir / f"{result.agent_name}_{stem}.md"
             md_path.write_text(result.text_response)
 
-        # Print status
         status = "+" if result.success else "x"
         msg = result.error if result.error else "OK"
         typer.echo(f"{status} {result.agent_name}: {msg}")
@@ -392,15 +368,12 @@ def main(
     ),
 ) -> None:
     """Compare multiple AI agent SDKs on the same input file."""
-    # Read input file
     content = input_file.read_text()
     typer.echo(f"Read {len(content)} characters from {input_file}")
 
-    # Run all agents
     typer.echo("\nCalling agents...")
     results = asyncio.run(run_all_agents(content))
 
-    # Save results
     typer.echo("\nSaving results...")
     save_results(results, input_file.resolve())
 
