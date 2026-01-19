@@ -21,7 +21,7 @@ load_dotenv()
 # Or set LOGFIRE_TOKEN env variable
 logfire.configure(
     send_to_logfire="if-token-present",
-    service_name="anatole-slim",
+    service_name="agent-compare",
     scrubbing=False,
     console=logfire.ConsoleOptions(min_log_level="debug", verbose=True),
 )
