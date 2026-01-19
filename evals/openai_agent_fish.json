@@ -1,0 +1,6 @@
+{
+  "agent_name": "openai_agent",
+  "success": false,
+  "raw_response": null,
+  "error": "OPENAI_API_KEY not set"
+}

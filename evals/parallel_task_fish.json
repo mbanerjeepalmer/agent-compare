@@ -1,0 +1,6 @@
+{
+  "agent_name": "parallel_task",
+  "success": false,
+  "raw_response": null,
+  "error": "PARALLEL_API_KEY not set"
+}

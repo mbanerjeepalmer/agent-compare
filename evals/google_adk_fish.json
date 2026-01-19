@@ -1,0 +1,6 @@
+{
+  "agent_name": "google_adk",
+  "success": false,
+  "raw_response": null,
+  "error": "GOOGLE_API_KEY not set"
+}

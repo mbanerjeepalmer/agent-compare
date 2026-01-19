@@ -1,0 +1,6 @@
+{
+  "agent_name": "perplexity_pro",
+  "success": false,
+  "raw_response": null,
+  "error": "PERPLEXITY_API_KEY not set"
+}

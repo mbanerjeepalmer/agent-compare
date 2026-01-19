@@ -1,0 +1,6 @@
+{
+  "agent_name": "claude_agent",
+  "success": false,
+  "raw_response": null,
+  "error": "ANTHROPIC_API_KEY not set"
+}

@@ -1,0 +1,6 @@
+{
+  "agent_name": "manus_api",
+  "success": false,
+  "raw_response": null,
+  "error": "MANUS_API_KEY not set"
+}
