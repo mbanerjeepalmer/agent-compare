@@ -2,5 +2,5 @@
   "agent_name": "manus_api",
   "success": false,
   "raw_response": null,
-  "error": "MANUS_API_KEY not set"
+  "error": "Client error '404 Not Found' for url 'https://open.manus.im/v1/tasks'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404"
 }

@@ -1,6 +1,8 @@
 {
   "agent_name": "perplexity_pro",
-  "success": false,
-  "raw_response": null,
-  "error": "PERPLEXITY_API_KEY not set"
+  "success": true,
+  "raw_response": {
+    "streamed": true
+  },
+  "error": null
 }
