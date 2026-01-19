@@ -2,5 +2,5 @@
   "agent_name": "parallel_task",
   "success": false,
   "raw_response": null,
-  "error": "No module named 'parallel_web'"
+  "error": "'TaskRun' object has no attribute 'result'"
 }

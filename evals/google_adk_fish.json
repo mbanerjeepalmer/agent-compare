@@ -2,5 +2,5 @@
   "agent_name": "google_adk",
   "success": false,
   "raw_response": null,
-  "error": "Part.from_text() takes 1 positional argument but 2 were given"
+  "error": "'coroutine' object has no attribute 'id'"
 }
