@@ -27,10 +27,7 @@ logfire.configure(
 )
 logfire.instrument_httpx()  # Instrument all httpx clients (covers Manus API calls)
 logfire.instrument_openai()  # Instrument OpenAI SDK calls
-try:
-    logfire.instrument_openai_agents()  # Instrument OpenAI agents framework
-except ImportError:
-    pass  # Circular import due to this file being named agents.py
+logfire.instrument_openai_agents()  # Instrument OpenAI agents framework
 
 # Claude Agent SDK instrumentation via Langsmith OTEL
 # Requires: pip install 'langsmith[claude-agent-sdk,otel]'
@@ -132,7 +129,7 @@ async def call_parallel_task(prompt: str) -> AgentResult:
         )
 
     try:
-        from parallel_web import Parallel
+        from parallel import Parallel
 
         client = Parallel(api_key=api_key)
 
@@ -261,7 +258,7 @@ async def call_google_adk(prompt: str) -> AgentResult:
 
         content = types.Content(
             role="user",
-            parts=[types.Part.from_text(prompt)],
+            parts=[types.Part.from_text(text=prompt)],
         )
 
         result_text = ""
@@ -291,71 +288,6 @@ async def call_google_adk(prompt: str) -> AgentResult:
         )
 
 
-async def call_manus_api(prompt: str) -> AgentResult:
-    """Call Manus API."""
-    api_key = os.getenv("MANUS_API_KEY")
-    if not api_key:
-        return AgentResult(
-            agent_name="manus_api", success=False, error="MANUS_API_KEY not set"
-        )
-
-    try:
-        async with httpx.AsyncClient() as client:
-            response = await client.post(
-                "https://open.manus.im/v1/tasks",
-                headers={
-                    "Authorization": f"Bearer {api_key}",
-                    "Content-Type": "application/json",
-                },
-                json={"task": prompt},
-                timeout=30.0,
-            )
-            response.raise_for_status()
-            task_data = response.json()
-            task_id = task_data.get("task_id") or task_data.get("id")
-
-            for _ in range(120):
-                await asyncio.sleep(2)
-                result_response = await client.get(
-                    f"https://open.manus.im/v1/tasks/{task_id}",
-                    headers={"Authorization": f"Bearer {api_key}"},
-                    timeout=30.0,
-                )
-                result_response.raise_for_status()
-                result_data = result_response.json()
-
-                status = result_data.get("status", "").lower()
-                if status in ("completed", "done", "success"):
-                    text = result_data.get("result") or result_data.get("output") or ""
-                    if isinstance(text, dict):
-                        text = json.dumps(text, indent=2)
-                    return AgentResult(
-                        agent_name="manus_api",
-                        success=True,
-                        raw_response=result_data,
-                        text_response=str(text),
-                    )
-                elif status in ("failed", "error", "cancelled"):
-                    return AgentResult(
-                        agent_name="manus_api",
-                        success=False,
-                        raw_response=result_data,
-                        error=f"Task {status}: {result_data.get('error', '')}",
-                    )
-
-            return AgentResult(
-                agent_name="manus_api",
-                success=False,
-                error="Task timed out",
-            )
-    except Exception as e:
-        return AgentResult(
-            agent_name="manus_api",
-            success=False,
-            error=str(e),
-        )
-
-
 async def run_all_agents(prompt: str) -> list[AgentResult]:
     """Run all agents concurrently."""
     tasks = [
@@ -364,7 +296,6 @@ async def run_all_agents(prompt: str) -> list[AgentResult]:
         call_parallel_task(prompt),
         call_perplexity_pro(prompt),
         call_google_adk(prompt),
-        call_manus_api(prompt),
     ]
     return await asyncio.gather(*tasks)
 
